@@ -1,51 +1,46 @@
 # Repository Audit
 
-**Date:** 2025-01-20  
-**Scope:** All non-`.git` files
+**Scope:** all git-tracked files (4): `.gitignore`, `AUDIT.md`, `docs/Azure-AI-Learning-Path-2026.md` (1888 lines), `docs/Phase-0-Python-Curriculum.md` (4961 lines). This is a documentation-only repo with no code, manifests or CI.
 
----
+## 1. TODO / FIXME comments
 
-## 1. TODO/FIXME Comments
+None. `grep -E "TODO|FIXME"` over the repo (excluding `.git`) matches nothing outside this file.
 
-**None found.** No `TODO`, `FIXME`, `HACK`, `XXX`, or `DEPRECATED` markers in any source file. The only matches were the word "RETIRED" in `docs/Azure-AI-Learning-Path-2026.md` (referring to retired Microsoft certs) — not actionable code markers.
+## 2. Tests
 
----
+No test suite exists (no test files, `pytest.ini`, `package.json`, `Makefile`, or CI config). Nothing was run, so there are no failures to report.
 
-## 2. Test Suite
+Note: the Python curriculum contains exercise snippets, but they are not extracted into runnable files, so they are never verified. Typos in sample code or expected output would go unnoticed.
 
-**No test infrastructure exists.** The repo contains only:
+## 3. Dependencies (outdated / unpinned)
 
-| File | Type |
+There are no manifests (`requirements.txt`, `pyproject.toml`, lockfile). The only dependency references are install commands in the docs, all unpinned:
+
+| Location | Command |
 |---|---|
-| `.gitignore` | Git config |
-| `AUDIT.md` | This file |
-| `docs/Azure-AI-Learning-Path-2026.md` | Certification learning path (~470 lines) |
-| `docs/Phase-0-Python-Curriculum.md` | Python pre-work curriculum (~470 lines) |
+| `docs/Azure-AI-Learning-Path-2026.md:487` | `pip install azure-ai-projects azure-identity` |
+| `docs/Azure-AI-Learning-Path-2026.md:1117` | `pip install azure-ai-projects azure-identity azure-search-documents azure-ai-evaluation` |
+| `docs/Azure-AI-Learning-Path-2026.md:1207` | `pip install agent-framework` |
+| `docs/Azure-AI-Learning-Path-2026.md:1565` | `"postCreateCommand": "pip install -U uv"` |
 
-No test files, no `requirements.txt`, no `Makefile`, no `pytest.ini`, no `Dockerfile`. The curriculum documents describe exercises and labs but contain no runnable code or assertions to execute.
+- The Azure SDK packages change quickly (some are preview), so unpinned installs can break the lab instructions over time. Consider documenting tested versions or shipping a pinned `requirements.txt`.
+- The devcontainer snippet (`:1560-1565`) uses the floating features `azure-cli:1` and `azd:0`.
+- I did not check the latest upstream versions, so nothing is confirmed outdated.
 
----
+## 4. Security smells
 
-## 3. Dependencies
-
-**None.** No dependency manifests (`requirements.txt`, `package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`, etc.) exist. This is a documentation-only repo.
-
-The `.gitignore` references `.venv/`, `*.pyc`, and `logs/` — implying Python development occurs elsewhere or was transient.
-
----
-
-## 4. Security Smells
-
-| Check | Result |
-|---|---|
-| Hardcoded secrets / API keys | **None.** No `.env` files or credential strings found anywhere. |
-| World-writable files | **None.** All files `644`; all directories `755`. |
-| Unpinned container images | **N/A** — no Dockerfiles or compose files. |
-| `.gitignore` hygiene | ✅ Ignores `.env`, `.venv/`, `__pycache__/`, `*.pyc`, `logs/`, `transcripts/`, `.DS_Store`. |
-| Public links in docs | ⚠️ `docs/Azure-AI-Learning-Path-2026.md` contains 30+ Microsoft Learn URLs. These are fine (public docs), but note that linked cert exams and pages may go stale as Microsoft retires/rebrands them (the doc itself flags several retirements). |
-
----
+- **Secrets:** none found. I searched for key, token, password and private-key patterns, long hex strings and `sk-` prefixes. All hits were prose or teaching examples. For example, `secret = 7` at `docs/Phase-0-Python-Curriculum.md:851` is a number-guessing game.
+- **Long identifiers in URLs:** `docs/Azure-AI-Learning-Path-2026.md:171` and `:1459` link to AI Skills Navigator credential IDs. They are public assessment links, not secrets.
+- **Unpinned container image:** the devcontainer snippet at `docs/Azure-AI-Learning-Path-2026.md:1560` uses `mcr.microsoft.com/devcontainers/python:3.12`. It is a floating minor tag with no digest. It is documentation only, so the risk is low, but pinning a digest would make it reproducible.
+- **Broad permissions / risky commands:** no `chmod`, `sudo` or `curl | sh` patterns found.
+- **`.gitignore`:** it covers `.env`, `.venv/`, `__pycache__/`, `*.pyc`, `logs/`, `transcripts/` and `.DS_Store`. It does not cover other common secret files such as `*.pem`, `*.key` or `.env.*`, which matters because the curriculum teaches API-key handling. Consider adding them.
+- **Working-tree permissions:** files are `664` and directories are setgid (`2775`), group-writable. This is a property of the checkout environment, not the repo content.
 
 ## Summary
 
-This is a **documentation-only repository** — two markdown files covering Azure AI certification preparation and a Python pre-work curriculum. No code to run, no dependencies to pin, no test suite, no secrets, and no permission issues. Trivially clean.
+| Area | Status |
+|---|---|
+| TODO/FIXME | None |
+| Tests | None exist |
+| Dependencies | Only unpinned `pip install` examples in docs |
+| Security | No secrets. Minor: floating image tag, `.gitignore` could be broader |
