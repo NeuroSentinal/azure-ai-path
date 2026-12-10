@@ -1,51 +1,34 @@
 # Repository Audit
 
-**Date:** 2025-01-20  
-**Scope:** All non-`.git` files
+**Scope:** all tracked files (`.gitignore`, `AUDIT.md`, `docs/Azure-AI-Learning-Path-2026.md`, `docs/Phase-0-Python-Curriculum.md`). The repo contains documentation only, with no source code.
 
----
+## 1. TODO/FIXME comments
 
-## 1. TODO/FIXME Comments
+None found. A case-sensitive grep for `TODO` and `FIXME` across the repo (excluding `.git` and this file) returned no matches.
 
-**None found.** No `TODO`, `FIXME`, `HACK`, `XXX`, or `DEPRECATED` markers in any source file. The only matches were the word "RETIRED" in `docs/Azure-AI-Learning-Path-2026.md` (referring to retired Microsoft certs) — not actionable code markers.
+## 2. Tests
 
----
-
-## 2. Test Suite
-
-**No test infrastructure exists.** The repo contains only:
-
-| File | Type |
-|---|---|
-| `.gitignore` | Git config |
-| `AUDIT.md` | This file |
-| `docs/Azure-AI-Learning-Path-2026.md` | Certification learning path (~470 lines) |
-| `docs/Phase-0-Python-Curriculum.md` | Python pre-work curriculum (~470 lines) |
-
-No test files, no `requirements.txt`, no `Makefile`, no `pytest.ini`, no `Dockerfile`. The curriculum documents describe exercises and labs but contain no runnable code or assertions to execute.
-
----
+No test suite exists. There are no test files, no `pytest`/`tox` config, no `package.json`/`Makefile`, and no CI workflows. Nothing was run, so there are no failures to report.
 
 ## 3. Dependencies
 
-**None.** No dependency manifests (`requirements.txt`, `package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`, etc.) exist. This is a documentation-only repo.
+No dependency manifests exist (`requirements.txt`, `pyproject.toml`, `package.json`, lockfiles), so there is nothing to check for outdated or unpinned versions.
 
-The `.gitignore` references `.venv/`, `*.pyc`, and `logs/` — implying Python development occurs elsewhere or was transient.
+Note: the curriculum docs teach a Python setup (`.venv`, uv/pip). When the learner's code is added, commit pinned dependencies (a lockfile or `==` pins).
 
----
+## 4. Security smells
 
-## 4. Security Smells
-
-| Check | Result |
-|---|---|
-| Hardcoded secrets / API keys | **None.** No `.env` files or credential strings found anywhere. |
-| World-writable files | **None.** All files `644`; all directories `755`. |
-| Unpinned container images | **N/A** — no Dockerfiles or compose files. |
-| `.gitignore` hygiene | ✅ Ignores `.env`, `.venv/`, `__pycache__/`, `*.pyc`, `logs/`, `transcripts/`, `.DS_Store`. |
-| Public links in docs | ⚠️ `docs/Azure-AI-Learning-Path-2026.md` contains 30+ Microsoft Learn URLs. These are fine (public docs), but note that linked cert exams and pages may go stale as Microsoft retires/rebrands them (the doc itself flags several retirements). |
-
----
+- **Secrets:** no credentials, keys, tokens, or private-key blocks found. Grep hits for "secret", "token" and "password" are prose about concepts such as LLM tokens.
+- **`.gitignore`:** it correctly excludes `.env`, `.venv/`, `logs/`, `transcripts/`, `__pycache__/` and `*.pyc`. It does not cover other secret-bearing patterns, so consider adding `.env.*`, `*.pem`, `*.key` and `*.tfstate`.
+- **Broad permissions:** no `chmod`, IAM role, or permission config in the repo.
+- **Container images:** no Dockerfiles, compose files, or manifests, so there are no unpinned images.
+- **Docs hygiene:** the guide mentions a work tenant name (HYLIFE) in the personal-account advice. This is not a secret, but check it is acceptable in a repo that may become public.
 
 ## Summary
 
-This is a **documentation-only repository** — two markdown files covering Azure AI certification preparation and a Python pre-work curriculum. No code to run, no dependencies to pin, no test suite, no secrets, and no permission issues. Trivially clean.
+| Area | Result |
+|---|---|
+| TODO/FIXME | 0 |
+| Tests | none exist |
+| Dependencies | no manifests |
+| Security | no findings; minor `.gitignore` hardening suggested |
