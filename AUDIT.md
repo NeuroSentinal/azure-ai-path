@@ -1,51 +1,48 @@
 # Repository Audit
 
-**Date:** 2025-01-20  
-**Scope:** All non-`.git` files
+Scope: all tracked files (`.gitignore`, `docs/*.md`). The repo is documentation-only.
 
----
+## 1. TODO/FIXME comments
 
-## 1. TODO/FIXME Comments
+None found. A case-insensitive search for `TODO` and `FIXME` across the repo returned no matches outside the previous version of this file.
 
-**None found.** No `TODO`, `FIXME`, `HACK`, `XXX`, or `DEPRECATED` markers in any source file. The only matches were the word "RETIRED" in `docs/Azure-AI-Learning-Path-2026.md` (referring to retired Microsoft certs) — not actionable code markers.
+## 2. Tests
 
----
-
-## 2. Test Suite
-
-**No test infrastructure exists.** The repo contains only:
-
-| File | Type |
-|---|---|
-| `.gitignore` | Git config |
-| `AUDIT.md` | This file |
-| `docs/Azure-AI-Learning-Path-2026.md` | Certification learning path (~470 lines) |
-| `docs/Phase-0-Python-Curriculum.md` | Python pre-work curriculum (~470 lines) |
-
-No test files, no `requirements.txt`, no `Makefile`, no `pytest.ini`, no `Dockerfile`. The curriculum documents describe exercises and labs but contain no runnable code or assertions to execute.
-
----
+No test suite exists. There are no test files, test config, Makefile or CI config. No tests were run.
 
 ## 3. Dependencies
 
-**None.** No dependency manifests (`requirements.txt`, `package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`, etc.) exist. This is a documentation-only repo.
+No dependency manifests exist (`requirements.txt`, `pyproject.toml`, `package.json` and so on). Nothing can be outdated or unpinned.
 
-The `.gitignore` references `.venv/`, `*.pyc`, and `logs/` — implying Python development occurs elsewhere or was transient.
+The Phase 0 curriculum does tell the reader to create virtual environments and install packages. When code is added, pin versions in a lockfile or `requirements.txt`.
 
----
+Install commands found in the docs:
+- `docs/Phase-0-Python-Curriculum.md:2672:**Why virtual environments exist.** Python installs packages globally by default. Two projects needing different versions of the same library will fight. A *v
+- `docs/Phase-0-Python-Curriculum.md:2713:pip install httpx`
+- `docs/Phase-0-Python-Curriculum.md:2714:pip install "openai>=1.0" python-dotenv`
+- `docs/Phase-0-Python-Curriculum.md:2739:pip install -r requirements.txt`
+- `docs/Phase-0-Python-Curriculum.md:2755:uv pip install httpx openai python-dotenv`
+- `docs/Phase-0-Python-Curriculum.md:2756:uv pip install -r requirements.txt`
+- `docs/Phase-0-Python-Curriculum.md:2845:uv pip install httpx openai python-dotenv`
+- `docs/Phase-0-Python-Curriculum.md:2985:uv pip install httpx`
+- `docs/Phase-0-Python-Curriculum.md:3004:	. .venv/bin/activate && uv pip install -r requirements.txt`
+- `docs/Azure-AI-Learning-Path-2026.md:47:- [ ] Homebrew toolchain: `brew install python@3.12 uv git azure-cli`, then `brew tap azure/azd && brew install azd``
+- `docs/Azure-AI-Learning-Path-2026.md:49:- [ ] Foundry Local working: `brew tap microsoft/foundrylocal && brew install foundrylocal`, then `foundry model list` and `foundry chat phi-4-mini` *(June-20
+- `docs/Azure-AI-Learning-Path-2026.md:66:brew install gh`
+- `docs/Azure-AI-Learning-Path-2026.md:296:   brew update && brew install azure-cli`
+- `docs/Azure-AI-Learning-Path-2026.md:487:pip install azure-ai-projects azure-identity`
+- `docs/Azure-AI-Learning-Path-2026.md:1117:   pip install azure-ai-projects azure-identity azure-search-documents azure-ai-evaluation`
+- `docs/Azure-AI-Learning-Path-2026.md:1207:**Microsoft Agent Framework (MAF)** went **1.0 GA on April 3, 2026** (`pip install agent-framework`). It is the *code-first* counterpart to Foundry Agent Se
+- `docs/Azure-AI-Learning-Path-2026.md:1565:  "postCreateCommand": "pip install -U uv"`
+- `docs/Azure-AI-Learning-Path-2026.md:1846:(Intel-Mac fallback: `brew install ollama` — identical OpenAI-compatible surface.)`
 
-## 4. Security Smells
+## 4. Security smells
 
-| Check | Result |
-|---|---|
-| Hardcoded secrets / API keys | **None.** No `.env` files or credential strings found anywhere. |
-| World-writable files | **None.** All files `644`; all directories `755`. |
-| Unpinned container images | **N/A** — no Dockerfiles or compose files. |
-| `.gitignore` hygiene | ✅ Ignores `.env`, `.venv/`, `__pycache__/`, `*.pyc`, `logs/`, `transcripts/`, `.DS_Store`. |
-| Public links in docs | ⚠️ `docs/Azure-AI-Learning-Path-2026.md` contains 30+ Microsoft Learn URLs. These are fine (public docs), but note that linked cert exams and pages may go stale as Microsoft retires/rebrands them (the doc itself flags several retirements). |
-
----
+- Secrets: no API keys, tokens, private keys or passwords were found in tracked files. The only matches for "token", "secret" and "key" are prose, such as LLM token-cost exercises.
+- `.gitignore` excludes `.env`, `.venv/`, `logs/` and `transcripts/`, which is good practice.
+- Permissions: no `chmod`, sudo or broad-permission instructions were found.
+- Containers: no Dockerfiles or compose files exist, so there are no unpinned images.
 
 ## Summary
 
-This is a **documentation-only repository** — two markdown files covering Azure AI certification preparation and a Python pre-work curriculum. No code to run, no dependencies to pin, no test suite, no secrets, and no permission issues. Trivially clean.
+There are no findings that need action. Revisit this audit when code, dependencies or CI are added.
