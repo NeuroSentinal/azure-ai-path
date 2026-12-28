@@ -1,51 +1,72 @@
 # Repository Audit
 
-**Date:** 2025-01-20  
-**Scope:** All non-`.git` files
+Scope: all tracked files. The repo holds only Markdown docs and a `.gitignore`.
+No source code, manifests or lockfiles exist.
 
----
-
-## 1. TODO/FIXME Comments
-
-**None found.** No `TODO`, `FIXME`, `HACK`, `XXX`, or `DEPRECATED` markers in any source file. The only matches were the word "RETIRED" in `docs/Azure-AI-Learning-Path-2026.md` (referring to retired Microsoft certs) — not actionable code markers.
-
----
-
-## 2. Test Suite
-
-**No test infrastructure exists.** The repo contains only:
-
-| File | Type |
+| File | Lines |
 |---|---|
-| `.gitignore` | Git config |
-| `AUDIT.md` | This file |
-| `docs/Azure-AI-Learning-Path-2026.md` | Certification learning path (~470 lines) |
-| `docs/Phase-0-Python-Curriculum.md` | Python pre-work curriculum (~470 lines) |
+| `.gitignore` | 6 |
+| `docs/Azure-AI-Learning-Path-2026.md` | 1888 |
+| `docs/Phase-0-Python-Curriculum.md` | 4961 |
 
-No test files, no `requirements.txt`, no `Makefile`, no `pytest.ini`, no `Dockerfile`. The curriculum documents describe exercises and labs but contain no runnable code or assertions to execute.
+## 1. TODO/FIXME comments
 
----
+None. `grep -rnE "TODO|FIXME"` over the repo finds no matches outside this
+file.
 
-## 3. Dependencies
+## 2. Tests
 
-**None.** No dependency manifests (`requirements.txt`, `package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`, etc.) exist. This is a documentation-only repo.
+No test suite exists. There are no test files, no `pytest`/`tox` config, no
+`Makefile` and no CI config, so nothing was run. The Python snippets in the
+curriculum are inline and not executed by anything.
 
-The `.gitignore` references `.venv/`, `*.pyc`, and `logs/` — implying Python development occurs elsewhere or was transient.
+## 3. Dependencies (outdated / unpinned)
 
----
+There is no `requirements.txt`, `pyproject.toml` or lockfile. The docs tell
+readers to install packages with no version pins:
 
-## 4. Security Smells
+- `docs/Azure-AI-Learning-Path-2026.md:487`: `pip install azure-ai-projects azure-identity`
+- `docs/Azure-AI-Learning-Path-2026.md:1117`: `pip install azure-ai-projects azure-identity azure-search-documents azure-ai-evaluation`
+- `docs/Azure-AI-Learning-Path-2026.md:1207`: `pip install agent-framework`
+- `docs/Azure-AI-Learning-Path-2026.md:1565`: `"postCreateCommand": "pip install -U uv"` (devcontainer, unpinned and always upgrading)
 
-| Check | Result |
-|---|---|
-| Hardcoded secrets / API keys | **None.** No `.env` files or credential strings found anywhere. |
-| World-writable files | **None.** All files `644`; all directories `755`. |
-| Unpinned container images | **N/A** — no Dockerfiles or compose files. |
-| `.gitignore` hygiene | ✅ Ignores `.env`, `.venv/`, `__pycache__/`, `*.pyc`, `logs/`, `transcripts/`, `.DS_Store`. |
-| Public links in docs | ⚠️ `docs/Azure-AI-Learning-Path-2026.md` contains 30+ Microsoft Learn URLs. These are fine (public docs), but note that linked cert exams and pages may go stale as Microsoft retires/rebrands them (the doc itself flags several retirements). |
+Recommendation: pin versions, or add a `requirements.txt` or `uv.lock` for the
+labs. Some of these Azure SDKs have had breaking changes between releases.
+Whether any of them is outdated was not checked against a package index.
 
----
+## 4. Security smells
+
+**Secrets in files:** none found. The matches were placeholders
+(`<language-resource-key>`, `ApiKey=<key>`), empty values, or dummy values
+(`MODEL_API_KEY=not-needed-for-local`, `api_key="ollama"` at
+`Azure-AI-Learning-Path-2026.md:1856`). `.gitignore` excludes `.env`,
+`.venv/`, `logs/` and `transcripts/`.
+
+**Unpinned container images** (the `:latest` tag in the example manifests):
+- `docs/Azure-AI-Learning-Path-2026.md:1725`: `mcr.microsoft.com/azure-cognitive-services/textanalytics/sentiment:latest`
+- `docs/Azure-AI-Learning-Path-2026.md:1764`: the same image in a `docker run` example
+- `docs/Azure-AI-Learning-Path-2026.md:1803`: `ollama/ollama:latest`
+
+Line 1705 says to pin exact tags but then accepts `:latest` for labs. Consider
+pinning tags or digests, since the example is meant to be copied.
+
+**Secret handling in examples:**
+- Lines 1701-1702: `kubectl create secret --from-literal=apikey='...'` puts the key in shell history. Prefer `--from-file` or an env-var or stdin approach.
+- Line 1767: `ApiKey=<key>` is passed on the `docker run` command line, so it is visible in the process list and history.
+
+**Broad permissions:** none found. The docs contain no `privileged`,
+`hostPath`, `hostNetwork`, `cluster-admin`, `chmod 777` or `curl | sh`. The
+example Deployments do not set a `securityContext` (`runAsNonRoot`,
+`readOnlyRootFilesystem`, dropped capabilities). Adding one is a hardening
+suggestion.
 
 ## Summary
 
-This is a **documentation-only repository** — two markdown files covering Azure AI certification preparation and a Python pre-work curriculum. No code to run, no dependencies to pin, no test suite, no secrets, and no permission issues. Trivially clean.
+| Area | Status |
+|---|---|
+| TODO/FIXME | None |
+| Tests | None exist |
+| Dependencies | 4 unpinned install commands, no manifest |
+| Secrets | None committed |
+| Images | 3 `:latest` references |
+| Other | Example pods have no `securityContext` |
