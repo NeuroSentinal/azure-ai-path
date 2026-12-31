@@ -1,51 +1,26 @@
 # Repository Audit
 
-**Date:** 2025-01-20  
-**Scope:** All non-`.git` files
+## Scope
+Tracked files: `.gitignore`, `docs/Azure-AI-Learning-Path-2026.md`, `docs/Phase-0-Python-Curriculum.md` (plus a prior `AUDIT.md`, now overwritten). The repo is documentation only; there is no source code.
 
----
+## 1. TODO/FIXME comments
+None found. A case-sensitive grep for `TODO` and `FIXME` across the repo, excluding `.git`, returned no matches.
 
-## 1. TODO/FIXME Comments
-
-**None found.** No `TODO`, `FIXME`, `HACK`, `XXX`, or `DEPRECATED` markers in any source file. The only matches were the word "RETIRED" in `docs/Azure-AI-Learning-Path-2026.md` (referring to retired Microsoft certs) — not actionable code markers.
-
----
-
-## 2. Test Suite
-
-**No test infrastructure exists.** The repo contains only:
-
-| File | Type |
-|---|---|
-| `.gitignore` | Git config |
-| `AUDIT.md` | This file |
-| `docs/Azure-AI-Learning-Path-2026.md` | Certification learning path (~470 lines) |
-| `docs/Phase-0-Python-Curriculum.md` | Python pre-work curriculum (~470 lines) |
-
-No test files, no `requirements.txt`, no `Makefile`, no `pytest.ini`, no `Dockerfile`. The curriculum documents describe exercises and labs but contain no runnable code or assertions to execute.
-
----
+## 2. Tests
+No test suite exists. There are no test files, no `pytest.ini`, `requirements.txt`, `pyproject.toml`, `package.json` or `Makefile`, and no CI config. I ran nothing, so there are no failures to report.
 
 ## 3. Dependencies
+No dependency manifests or lockfiles exist, so nothing can be outdated or unpinned today.
+The docs tell the reader to build a Python project later (venv, uv/pip, `.env`). When that code is added:
+- Pin versions in a lockfile (`uv.lock`, or `pip-compile` with hashes).
+- Pin Azure/OpenAI SDK versions, because those APIs change quickly.
 
-**None.** No dependency manifests (`requirements.txt`, `package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`, etc.) exist. This is a documentation-only repo.
-
-The `.gitignore` references `.venv/`, `*.pyc`, and `logs/` — implying Python development occurs elsewhere or was transient.
-
----
-
-## 4. Security Smells
-
-| Check | Result |
-|---|---|
-| Hardcoded secrets / API keys | **None.** No `.env` files or credential strings found anywhere. |
-| World-writable files | **None.** All files `644`; all directories `755`. |
-| Unpinned container images | **N/A** — no Dockerfiles or compose files. |
-| `.gitignore` hygiene | ✅ Ignores `.env`, `.venv/`, `__pycache__/`, `*.pyc`, `logs/`, `transcripts/`, `.DS_Store`. |
-| Public links in docs | ⚠️ `docs/Azure-AI-Learning-Path-2026.md` contains 30+ Microsoft Learn URLs. These are fine (public docs), but note that linked cert exams and pages may go stale as Microsoft retires/rebrands them (the doc itself flags several retirements). |
-
----
+## 4. Security smells
+- **Secrets:** none found. Grep hits for "token", "password" and "secret" are all prose, such as LLM tokens and the GitHub 2FA instructions. No private keys or API keys are present.
+- **`.gitignore`:** it covers `.env`, `.venv/`, `__pycache__/`, `logs/` and `transcripts/`, which is good. Consider also ignoring `*.pem`, `*.key`, `.env.*` (keeping `!.env.example`) and `.azure/`. `.env.local` and `.env.prod` are currently not ignored.
+- **Broad permissions:** no `chmod 777`, no wildcard IAM or RBAC grants, and no scripts.
+- **Container images:** none. There are no Dockerfiles, compose files or Kubernetes manifests, so there are no unpinned images.
+- **Personal data:** `docs/Azure-AI-Learning-Path-2026.md` names an employer tenant ("HYLIFE") in the text. Check that you are happy for that to be in a repo that may become public.
 
 ## Summary
-
-This is a **documentation-only repository** — two markdown files covering Azure AI certification preparation and a Python pre-work curriculum. No code to run, no dependencies to pin, no test suite, no secrets, and no permission issues. Trivially clean.
+There are no blocking findings. The only suggestions are the `.gitignore` hardening above and pinning dependencies once code is added.
