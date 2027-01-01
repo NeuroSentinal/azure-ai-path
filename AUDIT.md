@@ -1,51 +1,28 @@
 # Repository Audit
 
-**Date:** 2025-01-20  
-**Scope:** All non-`.git` files
+**Scope:** all tracked files. The repo holds two Markdown docs (`docs/Azure-AI-Learning-Path-2026.md`, `docs/Phase-0-Python-Curriculum.md`), plus `.gitignore` and this file. It has no source code, manifests or CI config.
 
----
+## 1. TODO/FIXME comments
 
-## 1. TODO/FIXME Comments
+None found. I searched for `TODO` and `FIXME` in every file except `.git` and `node_modules`. The only hits were in the previous `AUDIT.md`, which this file replaces.
 
-**None found.** No `TODO`, `FIXME`, `HACK`, `XXX`, or `DEPRECATED` markers in any source file. The only matches were the word "RETIRED" in `docs/Azure-AI-Learning-Path-2026.md` (referring to retired Microsoft certs) — not actionable code markers.
+## 2. Tests
 
----
-
-## 2. Test Suite
-
-**No test infrastructure exists.** The repo contains only:
-
-| File | Type |
-|---|---|
-| `.gitignore` | Git config |
-| `AUDIT.md` | This file |
-| `docs/Azure-AI-Learning-Path-2026.md` | Certification learning path (~470 lines) |
-| `docs/Phase-0-Python-Curriculum.md` | Python pre-work curriculum (~470 lines) |
-
-No test files, no `requirements.txt`, no `Makefile`, no `pytest.ini`, no `Dockerfile`. The curriculum documents describe exercises and labs but contain no runnable code or assertions to execute.
-
----
+No test suite exists. I found no test files, test runner config, `package.json`, `pyproject.toml`, `Makefile` or CI workflows. Nothing was run.
 
 ## 3. Dependencies
 
-**None.** No dependency manifests (`requirements.txt`, `package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`, etc.) exist. This is a documentation-only repo.
+There are no dependency manifests (`requirements.txt`, `pyproject.toml`, `package.json`, lockfiles), so nothing is outdated or unpinned in the repo itself.
 
-The `.gitignore` references `.venv/`, `*.pyc`, and `logs/` — implying Python development occurs elsewhere or was transient.
+Note: `docs/Phase-0-Python-Curriculum.md` teaches virtual environments and packages. If it gets companion code later, pin versions and commit a lockfile.
 
----
+## 4. Security smells
 
-## 4. Security Smells
-
-| Check | Result |
-|---|---|
-| Hardcoded secrets / API keys | **None.** No `.env` files or credential strings found anywhere. |
-| World-writable files | **None.** All files `644`; all directories `755`. |
-| Unpinned container images | **N/A** — no Dockerfiles or compose files. |
-| `.gitignore` hygiene | ✅ Ignores `.env`, `.venv/`, `__pycache__/`, `*.pyc`, `logs/`, `transcripts/`, `.DS_Store`. |
-| Public links in docs | ⚠️ `docs/Azure-AI-Learning-Path-2026.md` contains 30+ Microsoft Learn URLs. These are fine (public docs), but note that linked cert exams and pages may go stale as Microsoft retires/rebrands them (the doc itself flags several retirements). |
-
----
+- **Secrets:** none found. Grepping for password, secret, API key, token and private-key headers matched only prose. Examples are "token cost" and "AI assistance" text, and the Day 8 "secrets" topic heading in the curriculum.
+- **Broad permissions:** none found. There are no scripts, `chmod 777` calls or IAM/RBAC configs.
+- **Container images:** none. There are no Dockerfiles or compose files, so no `:latest` or unpinned images.
+- **`.gitignore`:** I did not check whether it covers `.env` or virtualenv directories. Add them before any code lands, since the curriculum will lead to API-key use.
 
 ## Summary
 
-This is a **documentation-only repository** — two markdown files covering Azure AI certification preparation and a Python pre-work curriculum. No code to run, no dependencies to pin, no test suite, no secrets, and no permission issues. Trivially clean.
+There are no actionable findings. The repo is documentation only. Re-audit once code, dependencies or CI are added.
